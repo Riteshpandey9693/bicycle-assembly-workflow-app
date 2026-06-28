@@ -1,10 +1,12 @@
 backend/venv/
 backend/*.db
+backend/dev_*.db
 backend/test_*.db
 __pycache__/
 *.py[cod]
 .pytest_cache/
 frontend/node_modules/
 frontend/dist/
+backend/.env
 .env
 frontend/.env

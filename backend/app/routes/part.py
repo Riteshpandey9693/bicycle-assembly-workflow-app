@@ -1,65 +1,58 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import get_current_user, get_db
 from app.models.user import User
 from app.schemas.part import PartMutationResponse, QuantityUpdateRequest
-from app.services.part_service import (
-    InvalidQuantityError,
-    InvalidStageError,
-    PartAlreadyCompletedError,
-    PartForbiddenError,
-    PartNotFoundError,
-    progress_part_to_next_stage,
-    update_part_quantity,
+from app.services.part_service import progress_part_to_next_stage, update_part_quantity
+
+router = APIRouter(prefix="/parts", tags=["Parts"])
+
+
+@router.put(
+    "/{part_id}/quantity",
+    response_model=PartMutationResponse,
+    summary="Update part quantity",
+    description="Updates the quantity of a part. Quantity must be greater than zero.",
+    responses={
+        400: {"description": "Invalid quantity or stage"},
+        401: {"description": "Authentication required"},
+        403: {"description": "Access denied"},
+        404: {"description": "Part not found"},
+    },
 )
-
-router = APIRouter(prefix="/parts", tags=["parts"])
-
-
-@router.put("/{part_id}/quantity", response_model=PartMutationResponse)
 def update_quantity(
     part_id: int,
     payload: QuantityUpdateRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    try:
-        return update_part_quantity(
-            db,
-            part_id=part_id,
-            quantity=payload.quantity,
-            user_id=current_user.id,
-        )
-    except InvalidQuantityError:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Quantity must be greater than zero",
-        )
-    except PartNotFoundError:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Part not found")
-    except PartForbiddenError:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
-    except InvalidStageError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid part stage")
+    return update_part_quantity(
+        db,
+        part_id=part_id,
+        quantity=payload.quantity,
+        user_id=current_user.id,
+    )
 
 
-@router.put("/{part_id}/next-stage", response_model=PartMutationResponse)
+@router.put(
+    "/{part_id}/next-stage",
+    response_model=PartMutationResponse,
+    summary="Progress part to next stage",
+    description=(
+        "Moves a part through the workflow: Procurement → Assembly → Done. "
+        "Bicycle status becomes Done when all parts reach Done."
+    ),
+    responses={
+        400: {"description": "Part already completed or invalid stage"},
+        401: {"description": "Authentication required"},
+        403: {"description": "Access denied"},
+        404: {"description": "Part not found"},
+    },
+)
 def next_stage(
     part_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    try:
-        return progress_part_to_next_stage(db, part_id=part_id, user_id=current_user.id)
-    except PartAlreadyCompletedError:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Part is already completed",
-        )
-    except PartNotFoundError:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Part not found")
-    except PartForbiddenError:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
-    except InvalidStageError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid part stage")
+    return progress_part_to_next_stage(db, part_id=part_id, user_id=current_user.id)

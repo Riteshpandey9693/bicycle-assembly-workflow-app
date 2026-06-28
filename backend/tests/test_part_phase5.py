@@ -11,12 +11,14 @@ from app.models.part import Part
 from app.models.user import User
 from app.schemas.part import QuantityUpdateRequest
 from app.services.bicycle_service import create_bicycle, get_bicycle_by_id
-from app.services.part_service import (
+from app.core.exceptions import (
     InvalidQuantityError,
     InvalidStageError,
     PartAlreadyCompletedError,
     PartForbiddenError,
     PartNotFoundError,
+)
+from app.services.part_service import (
     get_next_stage,
     progress_part_to_next_stage,
     update_part_quantity,

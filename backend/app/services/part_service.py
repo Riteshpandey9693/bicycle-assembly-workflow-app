@@ -1,5 +1,13 @@
 from sqlalchemy.orm import Session, joinedload
 
+from app.core.exceptions import (
+    InvalidQuantityError,
+    InvalidStageError,
+    PartAlreadyCompletedError,
+    PartForbiddenError,
+    PartNotFoundError,
+)
+from app.core.logger import logger
 from app.models.bicycle import Bicycle
 from app.models.part import Part
 from app.services.bicycle_service import calculate_bicycle_status
@@ -8,26 +16,6 @@ STAGE_PROCUREMENT = "Procurement"
 STAGE_ASSEMBLY = "Assembly"
 STAGE_DONE = "Done"
 VALID_STAGES = (STAGE_PROCUREMENT, STAGE_ASSEMBLY, STAGE_DONE)
-
-
-class PartNotFoundError(Exception):
-    pass
-
-
-class PartForbiddenError(Exception):
-    pass
-
-
-class InvalidQuantityError(Exception):
-    pass
-
-
-class InvalidStageError(Exception):
-    pass
-
-
-class PartAlreadyCompletedError(Exception):
-    pass
 
 
 def get_next_stage(stage: str) -> str | None:
@@ -49,6 +37,13 @@ def update_part_quantity(session: Session, *, part_id: int, quantity: int, user_
     session.commit()
     session.refresh(part)
 
+    logger.info(
+        "Part quantity updated: part_id=%s quantity=%s user_id=%s",
+        part_id,
+        quantity,
+        user_id,
+    )
+
     return _serialize_mutation(
         part,
         message="Quantity updated successfully",
@@ -64,6 +59,13 @@ def progress_part_to_next_stage(session: Session, *, part_id: int, user_id: int)
     part.stage = next_stage
     session.commit()
     session.refresh(part)
+
+    logger.info(
+        "Part progressed: part_id=%s stage=%s user_id=%s",
+        part_id,
+        next_stage,
+        user_id,
+    )
 
     return _serialize_mutation(
         part,

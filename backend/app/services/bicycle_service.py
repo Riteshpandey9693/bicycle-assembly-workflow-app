@@ -1,5 +1,7 @@
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.exceptions import BicycleForbiddenError, BicycleNotFoundError
+from app.core.logger import logger
 from app.models.bicycle import Bicycle
 from app.models.part import Part
 
@@ -8,14 +10,6 @@ STAGE_PROCUREMENT = "Procurement"
 STAGE_DONE = "Done"
 BICYCLE_STATUS_IN_PROGRESS = "In Progress"
 BICYCLE_STATUS_DONE = "Done"
-
-
-class BicycleNotFoundError(Exception):
-    pass
-
-
-class BicycleForbiddenError(Exception):
-    pass
 
 
 def calculate_bicycle_status(parts: list[Part]) -> str:
@@ -41,6 +35,7 @@ def create_bicycle(session: Session, *, name: str, user_id: int) -> dict:
             )
 
         session.commit()
+        logger.info("Bicycle created: id=%s name=%s user_id=%s", bicycle.id, name, user_id)
     except Exception:
         session.rollback()
         raise

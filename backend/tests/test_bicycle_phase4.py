@@ -12,9 +12,8 @@ from app.models.bicycle import Bicycle
 from app.models.part import Part
 from app.models.user import User
 from app.schemas.bicycle import BicycleCreate
+from app.core.exceptions import BicycleForbiddenError, BicycleNotFoundError
 from app.services.bicycle_service import (
-    BicycleForbiddenError,
-    BicycleNotFoundError,
     create_bicycle,
     get_bicycle_by_id,
     get_bicycles,

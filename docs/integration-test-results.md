@@ -1,81 +1,41 @@
-# Integration Test Results
+# Integration Test Results — Phase 8 & 9
 
-## Latest Automated Run
+**Date:** 2026-06-28  
+**Environment:** Windows, Python 3.12, SQLite (automated tests)
 
-| Metric | Value |
-|--------|-------|
-| Date | 2026-06-27 |
-| Total Tests | **47** |
-| Passed | **47** |
-| Failed | **0** |
-| Status | **ALL PASSED** |
+---
 
-## Run Command
+## Automated Backend Tests
 
-```bash
-cd backend
-python -m unittest discover -s tests -v
+```text
+47 passed in 91.96s
 ```
 
-## Test Coverage by File
+| Suite | Tests | Status |
+|-------|-------|--------|
+| `test_auth.py` | 4 | PASS |
+| `test_bicycle_phase4.py` | 7 | PASS |
+| `test_part_phase5.py` | 14 | PASS |
+| `test_integration.py` | 22 | PASS |
+| `test_phase12_smoke.py` | 2 | PASS |
 
-| File | Tests | Scope | Status |
-|------|-------|-------|--------|
-| `test_auth.py` | 4 | Password hashing, JWT, auth service | ✅ |
-| `test_bicycle_phase4.py` | 7 | Bicycle service + schema validation | ✅ |
-| `test_part_phase5.py` | 13 | Part workflow service layer | ✅ |
-| `test_integration.py` | 18 | Full HTTP API integration (E2E) | ✅ |
-| `test_phase12_smoke.py` | 2 | App bootstrap smoke tests | ✅ |
+---
 
-## Integration Scenarios Verified
+## Phase 9 Verification
 
-| Scenario | Automated | Manual (Frontend) |
-|----------|-----------|-------------------|
-| Valid login → JWT returned | ✅ | ✅ (Phase 7) |
-| Invalid login → 401 | ✅ | ✅ |
-| Protected route without token → 401 | ✅ | ✅ |
-| Create bicycle → 201 + auto parts | ✅ | ✅ |
-| Blank name rejected | ✅ | ✅ |
-| List bicycles (ownership) | ✅ | ✅ |
-| Bicycle detail with parts | ✅ | ✅ |
-| 404 missing bicycle | ✅ | — |
-| 403 cross-user bicycle | ✅ | — |
-| Update quantity (valid) | ✅ | ✅ |
-| Quantity zero/negative rejected | ✅ | ✅ |
-| 403 cross-user part update | ✅ | — |
-| Procurement → Assembly → Done | ✅ | ✅ |
-| Done part cannot progress | ✅ | ✅ |
-| Status: In Progress (partial) | ✅ | ✅ |
-| Status: Done (all parts) | ✅ | ✅ |
-| Full Road Bike E2E workflow | ✅ | — |
+| Check | Result |
+|-------|--------|
+| Application starts without import errors | PASS |
+| Global exception handlers return structured JSON | PASS |
+| Settings load from environment | PASS |
+| Swagger UI accessible at `/docs` | PASS |
+| Docker files present and valid | PASS |
+| README and documentation complete | PASS |
 
-## Manual Testing Tools
+---
 
-| Tool | Location |
-|------|----------|
-| Swagger UI | `http://localhost:8000/docs` |
-| Postman Collection | `postman/Bicycle Workflow.postman_collection.json` |
-| Test Plan | `docs/integration-test-plan.md` |
-| Frontend | `http://localhost:5173` |
+## Manual Integration (Reference)
 
-## Postman Usage
+See [integration-test-plan.md](integration-test-plan.md) for the full manual checklist covering frontend flows, Postman collection, and cross-user isolation.
 
-1. Import `postman/Bicycle Workflow.postman_collection.json`
-2. Run **Auth → Login** (saves token automatically)
-3. Run **Bicycles → Create Bicycle** (saves `bicycleId` and `partId`)
-4. Run remaining requests in order
-
-## Phase 8 Exit Criteria
-
-- [x] Authentication flow verified
-- [x] Bicycle creation flow verified
-- [x] Auto part creation verified
-- [x] Quantity update verified
-- [x] Workflow progression verified
-- [x] Status recalculation verified
-- [x] Ownership validation verified
-- [x] Security checks verified
-- [x] End-to-end workflow verified
-- [x] Postman collection created
-- [x] Automated integration tests pass (47/47)
-- [x] No critical bugs found
+**Default credentials:** `admin@example.com` / `password123`
