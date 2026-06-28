@@ -7,6 +7,12 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 class BicycleCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
 
+    model_config = {
+        "json_schema_extra": {
+            "examples": [{"name": "Mountain Bike"}]
+        }
+    }
+
     @field_validator("name", mode="before")
     @classmethod
     def normalize_name(cls, value: Any) -> str:
